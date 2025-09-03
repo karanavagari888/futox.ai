@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Futox — Your Next Day, Randomly</title>
+  <meta name="description" content="Futox: a sleek, dark-themed website that gives you a fun, random outlook for your next day." />
+  <meta name="theme-color" content="#0b0b0d" />
+  <style>
+    :root{
+      --bg:#0b0b0d;         
+      --card:#121216;       
+      --muted:#9aa0a6;      
+      --text:#e8eaed;       
+      --accent:#7c3aed;     
+      --accent-2:#06b6d4;   
+      --good:#10b981;       
+      --warn:#f59e0b;       
+      --bad:#ef4444;        
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background:
+        radial-gradient(1200px 800px at 80% -10%, rgba(124,58,237,.15), transparent 60%),
+        radial-gradient(1000px 700px at -10% 110%, rgba(6,182,212,.12), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+    .wrap{width:min(920px,100%);}
+    header{
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      margin-bottom:20px;
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:42px;height:42px;border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      box-shadow:0 10px 30px rgba(124,58,237,.35), 0 4px 16px rgba(6,182,212,.25);
+      display:grid;place-items:center;
+      font-weight:800;color:white;letter-spacing:.5px
+    }
+    .title{line-height:1.1;margin:0}
+    .title span{display:block;font-weight:800;font-size:clamp(22px,4vw,32px)}
+    .subtitle{margin:2px 0 0;color:var(--muted);font-size:14px}
+    .card{
+      background-color:color-mix(in oklab, var(--card), black 6%);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:20px;
+      box-shadow:0 20px 60px rgba(0,0,0,.45);
+      padding:22px;
+    }
+    .controls{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 6px}
+    .input{
+      flex:1 1 200px;display:flex;align-items:center;gap:10px;
+      background:#0f0f13;border:1px solid rgba(255,255,255,.06);
+      border-radius:14px;padding:12px 14px;color:var(--text)
+    }
+    .input input{
+      width:100%;background:transparent;border:0;outline:0;color:inherit;font-size:15px
+    }
+    .btn{
+      appearance:none;border:0;cursor:pointer;color:white;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      padding:12px 16px;border-radius:14px;font-weight:700;font-size:15px;
+      letter-spacing:.2px;box-shadow:0 10px 24px rgba(124,58,237,.35);
+      transition:transform .08s ease, box-shadow .2s ease, filter .2s ease
+    }
+    .btn:active{transform:translateY(1px);filter:saturate(1.1)}
+    .btn.secondary{
+      background:#14141a;color:var(--text);border:1px solid rgba(255,255,255,.08);
+      box-shadow:none;font-weight:600
+    }
+    .result{
+      margin-top:14px;display:none;opacity:0;transform:translateY(8px);
+      transition:opacity .35s ease, transform .35s ease
+    }
+    .result.show{display:block;opacity:1;transform:translateY(0)}
+    .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+    .pill{
+      background:#0f0f13;border:1px solid rgba(255,255,255,.06);
+      border-radius:14px;padding:12px 14px
+    }
+    .pill h4{margin:0 0 6px;font-size:12px;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
+    .pill p{margin:0;font-size:15px}
+    .good{color:var(--good)}
+    .warn{color:var(--warn)}
+    .bad{color:var(--bad)}
+    .footer{
+      margin-top:18px;color:var(--muted);font-size:12.5px;text-align:center
+    }
+    .link{color:#c4b5fd;text-decoration:none}
+    .fancy{position:relative}
+    .fancy:after{
+      content:"";position:absolute;left:0;bottom:-2px;height:2px;width:100%;
+      background:linear-gradient(90deg,transparent, var(--accent), var(--accent-2), transparent);
+      filter:blur(.6px);opacity:.7
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">Fx</div>
+        <div>
+          <h1 class="title"><span class="fancy">FUTOX</span></h1>
+          <p class="subtitle">Get a fun, random glimpse of your next day ✨</p>
+        </div>
+      </div>
+    </header>
+    <section class="card" aria-live="polite">
+      <div class="controls">
+        <label class="input">
+          <input id="name" placeholder="Enter your name (optional)" autocomplete="name" />
+        </label>
+        <button id="predict" class="btn">Tell me about my next day</button>
+        <button id="again" class="btn secondary" hidden>Randomize again</button>
+      </div>
+      <div id="result" class="result">
+        <div class="grid" id="cards"></div>
+        <div class="footer" id="footer"></div>
+      </div>
+    </section>
+  </div>
+  <script>
+    function xmur3(str){
+      let h = 1779033703 ^ str.length; for (let i=0;i<str.length;i++){h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19);} return function(){h = Math.imul(h ^ (h>>>16), 2246822507); h = Math.imul(h ^ (h>>>13), 3266489909); return (h ^ (h>>>16)) >>> 0};
+    }
+    function mulberry32(a){return function(){let t = a += 0x6D2B79F5; t = Math.imul(t ^ t>>>15, t | 1); t ^= t + Math.imul(t ^ t>>>7, t | 61); return ((t ^ t>>>14) >>> 0) / 4294967296}}
+    const banks = {
+      vibe:["optimistic","calm","adventurous","focused","playful","reflective","energized","grounded","curious","confident"],
+      luck:["on your side","average","quiet but present","spiking at odd hours","favoring bold moves","tied to patience","at the checkout line","in conversations","with travel","with numbers"],
+      focus:["deep work","relationships","health","learning","finances","creativity","cleanup & organization","networking","self-care","small wins"],
+      challenge:["minor delays","mixed signals","a budget check","time crunches","last‑minute changes","a tough choice","distractions","tech hiccups","expectations vs reality","overthinking"],
+      tip:[
+        "Say yes to a small new thing.",
+        "Write your top 3 priorities by 10am.",
+        "Carry water. It helps more than you think.",
+        "Ask one thoughtful question in every convo.",
+        "Take a 10‑minute reset walk.",
+        "Declutter one corner of your space.",
+        "Send that message you’ve been delaying.",
+        "Batch errands; save an hour.",
+        "Sleep 30 minutes earlier.",
+        "Back up your files before lunch."
+      ],
+      time:["morning","late morning","afternoon","sunset","evening","late night"],
+      emoji:["✨","🔥","🌱","🎯","💫","🛠️","🧠","🧭","🌈","⚡"],
+      color:["violet","cyan","emerald","amber","indigo","rose"],
+      number:[3,5,7,9,11,13,17,21]
+    };
+    const predictBtn = document.getElementById('predict');
+    const againBtn = document.getElementById('again');
+    const nameEl = document.getElementById('name');
+    const resultEl = document.getElementById('result');
+    const cardsEl = document.getElementById('cards');
+    const footerEl = document.getElementById('footer');
+    function pick(rng, arr){return arr[Math.floor(rng()*arr.length)]}
+    function generatePrediction(seedStr){
+      const tomorrow = new Date(Date.now() + 24*60*60*1000);
+      const dstr = `${tomorrow.getFullYear()}-${tomorrow.getMonth()+1}-${tomorrow.getDate()}`;
+      const baseSeed = seedStr ? xmur3(seedStr + '|' + dstr)() : Math.floor(Math.random()*2**32);
+      const rng = mulberry32(baseSeed);
+      const vibe = pick(rng, banks.vibe);
+      const luck = pick(rng, banks.luck);
+      const focus = pick(rng, banks.focus);
+      const challenge = pick(rng, banks.challenge);
+      const tip = pick(rng, banks.tip);
+      const bestTime = pick(rng, banks.time);
+      const emoji = pick(rng, banks.emoji);
+      const color = pick(rng, banks.color);
+      const luckyNumber = pick(rng, banks.number);
+      return {vibe,luck,focus,challenge,tip,bestTime,emoji,color,luckyNumber, date: dstr};
+    }
+    function render(pred){
+      cardsEl.innerHTML = '';
+      const items = [
+        {label:'Overall Vibe', value: `${pred.vibe} ${pred.emoji}`, cls:'good'},
+        {label:'Luck Meter', value: `${pred.luck}`},
+        {label:'Best Focus', value: `${pred.focus}`},
+        {label:'Watch out for', value: `${pred.challenge}`, cls:'warn'},
+        {label:'Pro Tip', value: `${pred.tip}`},
+        {label:'Best Time', value: `${pred.bestTime}`},
+        {label:'Power Color', value: `${pred.color}`},
+        {label:'Lucky Number', value: `${pred.luckyNumber}`}
+      ];
+      for(const it of items){
+        const div = document.createElement('div');
+        div.className = 'pill';
+        div.innerHTML = `<h4>${it.label}</h4><p class="${it.cls||''}">${it.value}</p>`;
+        cardsEl.appendChild(div);
+      }
+      footerEl.textContent = `Tomorrow (${pred.date}) outlook generated ${nameEl.value ? 'for ' + nameEl.value.trim() + ' • ' : ''}by Futox`;
+      resultEl.classList.add('show');
+      resultEl.style.display = 'block';
+    }
+    predictBtn.addEventListener('click', ()=>{
+      const name = nameEl.value.trim();
+      const prediction = generatePrediction(name || null);
+      render(prediction);
+      againBtn.hidden = false;
+    });
+    againBtn.addEventListener('click', ()=>{
+      const prediction = generatePrediction(null);
+      render(prediction);
+    });
+    nameEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ predictBtn.click(); }});
+  </script>
+</body>
+</html>
